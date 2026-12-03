@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ Code Tracker</title>
+<style>
+:root{--bg:#f6f5f1;--sf:#fff;--tx:#1d1d1b;--mu:#6c6b66;--bd:#dddcd4;--ac:#1f5fd6;--hl:#fff1b0;--hlb:#e0a800;--chg:#ffd9a8;--er:#c62828;--kw:#a8266f;--st:#1a7f4b;--nu:#a35200;--cm:#8a8984}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131312;--sf:#1c1c1a;--tx:#ecebe5;--mu:#9a9992;--bd:#34332f;--ac:#7aa7ff;--hl:#3b3410;--hlb:#d9a900;--chg:#5c3b0f;--er:#ff8a80;--kw:#f08ac0;--st:#7fd6a2;--nu:#f0b060;--cm:#7c7b75}}
+:root[data-theme="dark"]{--bg:#131312;--sf:#1c1c1a;--tx:#ecebe5;--mu:#9a9992;--bd:#34332f;--ac:#7aa7ff;--hl:#3b3410;--hlb:#d9a900;--chg:#5c3b0f;--er:#ff8a80;--kw:#f08ac0;--st:#7fd6a2;--nu:#f0b060;--cm:#7c7b75}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0 0 4px}
+.mu{color:var(--mu);font-size:13px;margin:0 0 12px}
+.c{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:12px}
+.c h2{font-size:14px;margin:0 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.c.row{margin-bottom:12px}
+.b,select{padding:8px 12px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;font:inherit;cursor:pointer}
+.b.p{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
+.b:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+textarea{width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+#src{height:320px;tab-size:4}
+#inp{height:44px}
+#view{position:relative;overflow:auto;max-height:340px;padding:4px 0}
+.ln{display:flex;white-space:pre;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;padding:0 8px 0 5px;border-left:3px solid transparent}
+.ln i{color:var(--mu);width:2.4em;text-align:right;margin-right:10px;font-style:normal;user-select:none;flex:none}
+.ln.on{background:var(--hl);border-left-color:var(--hlb)}
+.ln.er{background:var(--chg);border-left-color:var(--er)}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--st)}.nu{color:var(--nu)}.cm{color:var(--cm)}
+b.kw,b.st,b.nu,b.cm{font-weight:inherit}b.kw{font-weight:600}
+#ctl{gap:6px}
+#rng{flex:1;min-width:120px}
+#pos{font-size:13px;color:var(--mu);min-width:62px;text-align:center}
+.note{background:var(--hl);border-left:4px solid var(--hlb);border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:14px;min-height:40px;word-break:break-word}
+.note.bad{color:var(--er);background:var(--chg);border-left-color:var(--er)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+.fr{font:600 12px ui-monospace,Menlo,monospace;color:var(--ac);margin:6px 0 2px}
+table{width:100%;border-collapse:collapse;font:13px ui-monospace,Menlo,Consolas,monospace}
+td{padding:3px 6px;border-bottom:1px solid var(--bd);word-break:break-all}
+td:first-child{width:35%;font-weight:600}
+tr.chg td{background:var(--chg)}
+td[colspan]{width:auto}
+.an{font-weight:600;margin-bottom:4px}.an span{font-weight:400;font-size:12px}
+.ar{display:flex;flex-wrap:wrap;gap:3px}
+.ac{min-width:38px;text-align:center;border:1px solid var(--bd);border-radius:4px;padding:0 4px 2px;font-weight:600}
+.ac small{display:block;font-size:10px;font-weight:400;color:var(--mu);border-bottom:1px solid var(--bd);margin-bottom:1px}
+.ac.chg,.g2 td.chg{background:var(--chg)}
+.ac.mo{border-style:dashed;font-weight:400;color:var(--mu);align-self:center;padding:2px 6px}
+.sc{overflow-x:auto}.g2{width:auto}
+.g2 th,.g2 td{border:1px solid var(--bd);text-align:center;padding:2px 7px;min-width:28px}
+.g2 th{font-weight:400;font-size:11px;color:var(--mu)}
+#out{margin:0;min-height:90px;max-height:240px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+</style></head><body><div class="wrap">
+<h1>🔍 C++ Code Tracker</h1>
+<p class="mu">วางโค้ด C++ แล้วกดรัน ระบบจะไล่ทีละบรรทัด พร้อมแสดงค่าตัวแปร และ output ในแต่ละขั้น รองรับ C++ พื้นฐาน: ตัวแปร อาร์เรย์ vector string if/for/while ฟังก์ชัน recursion cin/cout</p>
+<div class="row"><select id="ex" aria-label="ตัวอย่างโค้ด"></select><button class="b p" id="run">▶ รัน</button><button class="b" id="edit" hidden>✎ แก้ไขโค้ด</button></div>
+<div class="c"><textarea id="src" spellcheck="false" aria-label="โค้ด C++"></textarea><div id="view" hidden></div></div>
+<div id="ctl" class="c row" hidden>
+<button class="b" id="first" title="เริ่มต้น">⏮</button><button class="b" id="prev" title="ย้อนกลับ">◀</button><button class="b p" id="play">▶ เล่น</button><button class="b" id="next" title="ถัดไป">▶|</button><button class="b" id="last" title="ท้ายสุด">⏭</button>
+<input type="range" id="rng" min="0" max="0" value="0" aria-label="ขั้นตอน"><span id="pos">0 / 0</span>
+<select id="spd" aria-label="ความเร็ว"><option value="1200">ช้า</option><option value="600" selected>ปานกลาง</option><option value="250">เร็ว</option><option value="80">เร็วมาก</option></select></div>
+<div id="note" class="note" hidden></div>
+<div class="g"><div class="c"><h2>ตัวแปร (ที่ไฮไลต์ = เพิ่งเปลี่ยน)</h2><div id="vars"><span class="mu">กดรันเพื่อเริ่ม</span></div></div>
+<div class="c"><h2>Output</h2><pre id="out"></pre><h2 style="margin-top:8px">Input สำหรับ cin (คั่นด้วยช่องว่าง)</h2><textarea id="inp" spellcheck="false"></textarea></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const EX={
+"ลูป for":`#include <iostream>
+using namespace std;
+
+int main() {
+    int n = 4;
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        sum += i;
+        cout << "i=" << i << " sum=" << sum << endl;
+    }
+    cout << "ผลรวม = " << sum << endl;
+    return 0;
+}`,
+"Recursion":`#include <iostream>
+using namespace std;
+
+int fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+
+int main() {
+    int x = 4;
+    cout << "fact(" << x << ") = " << fact(x) << endl;
+    return 0;
+}`,
+"Bubble sort":`#include <iostream>
+using namespace std;
+
+int main() {
+    int a[5] = {5, 2, 4, 1, 3};
+    int n = 5;
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                swap(a[j], a[j + 1]);
+            }
+        }
+    }
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+    return 0;
+}`};
+
+/* ---------- mini C++ interpreter ---------- */
+class E extends Error{constructor(m,l){super(m);this.line=l}}
+const TY=new Set(['int','long','double','float','bool','char','string','void','auto','unsigned','short','signed','const','size_t','vector']);
+const P={'||':1,'&&':2,'|':3,'^':4,'&':5,'==':6,'!=':6,'<':7,'>':7,'<=':7,'>=':7,'<<':8,'>>':8,'+':9,'-':9,'*':10,'/':10,'%':10};
+const KO={and:'&&',or:'||',not:'!'};const AS=new Set(['=','+=','-=','*=','/=','%=','<<=','>>=']);
+const unesc=s=>s.replace(/\\(.)/g,(m,c)=>({n:'\n',t:'\t','0':'\0'}[c]??c));
+function lex(s){
+ const re=/(\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)|(\d+\.?\d*(?:[eE][+-]?\d+)?[fFlLuU]*|\.\d+)|([A-Za-z_]\w*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])+')|(<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||\+\+|--|\+=|-=|\*=|\/=|%=|->|::|[-+*\/%=<>!&|^~?:;,.(){}\[\]])/y;
+ const T=[];let line=1,i=0;
+ while(i<s.length){re.lastIndex=i;const m=re.exec(s);
+  if(!m)throw new E('ตัวอักษรที่ไม่รู้จัก "'+s[i]+'"',line);
+  const x=m[0];
+  if(m[1]===undefined){const k={line,pos:i,end:i+x.length,v:x};
+   if(m[2]!==undefined){k.t='n';k.v=parseFloat(x);k.f=/[.eE]/.test(x)}
+   else if(m[3]!==undefined)k.t='id';
+   else if(m[4]!==undefined){k.t='s';k.v=unesc(x.slice(1,-1))}
+   else if(m[5]!==undefined){k.t='c';k.v=unesc(x.slice(1,-1))}
+   else k.t='op';
+   T.push(k)}
+  line+=(x.match(/\n/g)||[]).length;i+=x.length}
+ return T}
+function parse(src){
+ const T=lex(src).filter((t,i,a)=>!(t.t==='id'&&t.v==='std'&&a[i+1]&&a[i+1].v==='::')&&!(t.t==='op'&&t.v==='::'&&a[i-1]&&a[i-1].v==='std')).map(t=>t.t==='id'&&Object.hasOwn(KO,t.v)?{...t,t:'op',v:KO[t.v]}:t);
+ let p=0;
+ const pk=(o=0)=>T[p+o]||{t:'eof',v:'<จบไฟล์>',line:(T[T.length-1]||{line:1}).line};
+ const is=(v,o=0)=>{const k=pk(o);return(k.t==='op'||k.t==='id')&&k.v===v};
+ const bad=m=>{throw new E(m,pk().line)};
+ const eat=v=>is(v)?T[p++]:bad('คาดว่าจะเจอ "'+v+'" แต่เจอ "'+pk().v+'"');
+ const acc=v=>is(v)?T[p++]:null;
+ const isTy=(o=0)=>{const k=pk(o);return k.t==='id'&&TY.has(k.v)};
+ function ptype(){let ty=null;
+  while(isTy()){const v=T[p++].v;if(v==='const')continue;
+   if(v==='vector'){eat('<');const inn=ptype();if(is('>>'))T[p]={...T[p],v:'>'};else eat('>');return{ty:'vector',in:inn}}
+   const m={float:'double',double:'double',bool:'bool',char:'char',string:'string',void:'void',auto:'auto'}[v]||'int';
+   if(m==='int'&&ty)continue;ty=m}
+  return{ty}}
+ function pdecl(t,line){const items=[];
+  do{while(acc('&')||acc('*'));
+   const nm=T[p++];if(!nm||nm.t!=='id')bad('ชื่อตัวแปรไม่ถูกต้อง');
+   const it={name:nm.v,dims:[],init:null,args:null};
+   while(acc('[')){it.dims.push(is(']')?null:pa());eat(']')}
+   if(acc('='))it.init=is('{')?plist():pa();
+   else if(is('{'))it.init=plist();
+   else if(acc('(')){it.args=pargs()}
+   items.push(it)}while(acc(','));
+  return{k:'decl',t,items,line}}
+ function plist(){eat('{');const items=[];while(!is('}')){items.push(is('{')?plist():pa());if(!acc(','))break}eat('}');return{k:'list',items}}
+ function pargs(){const a=[];if(!is(')')){do a.push(pa());while(acc(','))}eat(')');return a}
+ function pa(){const l=ptern();if(pk().t==='op'&&AS.has(pk().v)){const op=T[p++].v;return{k:'asg',op,l,r:pa()}}return l}
+ function ptern(){const c=pbin(1);if(acc('?')){const a=pa();eat(':');const b=pa();return{k:'tern',c,a,b}}return c}
+ function pbin(mn){let l=pun();for(;;){const o=pk();const pr=o.t==='op'&&P[o.v];if(!pr||pr<mn)return l;p++;const r=pbin(pr+1);l={k:'bin',op:o.v,l,r}}}
+ function pun(){const k=pk();
+  if(k.t==='op'){
+   if(['!','-','+','~'].includes(k.v)){p++;return{k:'un',op:k.v,e:pun()}}
+   if(k.v==='++'||k.v==='--'){p++;return{k:'inc',op:k.v,pre:1,e:pun()}}
+   if(k.v==='('&&isTy(1)){p++;const t=ptype();eat(')');return{k:'cast',ty:t.ty,e:pun()}}}
+  return ppost()}
+ function ppost(){let e=pprim();
+  for(;;){const k=pk();
+   if(k.t==='op'&&k.v==='['){p++;const i=pa();eat(']');e={k:'idx',b:e,i,line:k.line}}
+   else if(k.t==='op'&&k.v==='('&&e.k==='id'){p++;e={k:'call',name:e.name,args:pargs(),line:k.line}}
+   else if(k.t==='op'&&k.v==='.'){p++;const nm=T[p++].v;let a=[];if(acc('('))a=pargs();e={k:'mc',o:e,name:nm,args:a,line:k.line}}
+   else if(k.t==='op'&&(k.v==='++'||k.v==='--')){p++;e={k:'inc',op:k.v,pre:0,e}}
+   else return e}}
+ function pprim(){const k=pk();
+  if(k.t==='n'){p++;return{k:'num',v:k.v,f:k.f}}
+  if(k.t==='s'||k.t==='c'){p++;return{k:'str',v:k.v,c:k.t==='c'}}
+  if(k.t==='id'){
+   if(k.v==='true'||k.v==='false'){p++;return{k:'num',v:+(k.v==='true')}}
+   if(isTy()){const t=ptype();eat('(');return{k:'ctor',t,args:pargs()}}
+   p++;return{k:'id',name:k.v,line:k.line}}
+  if(k.t==='op'&&k.v==='('){p++;const e=pcomma();eat(')');return e}
+  return bad('ไม่เข้าใจ "'+k.v+'"')}
+ function pcomma(){const a=[pa()];while(acc(','))a.push(pa());return a.length>1?{k:'seq',a}:a[0]}
+ function ex(){const s=pk().pos;const e=pcomma();e.src=src.slice(s,T[p-1].end);return e}
+ function pblock(){const line=eat('{').line;const b=[];while(!is('}')){if(pk().t==='eof')bad('ขาด } ปิดบล็อก');b.push(pstmt())}p++;return{k:'block',b,line}}
+ function pstmt(){const k=pk(),line=k.line;
+  if((is('ios')&&is('::',1))||((is('cin')||is('cout'))&&is('.',1)&&is('tie',2))){while(!acc(';')&&pk().t!=='eof')p++;return{k:'empty',line}}
+  if(is('{'))return pblock();
+  if(k.t==='id'){
+   switch(k.v){
+   case'if':{p++;eat('(');const c=ex();eat(')');const a=pstmt();let b=null;if(acc('else'))b=pstmt();return{k:'if',c,a,b,line}}
+   case'while':{p++;eat('(');const c=ex();eat(')');return{k:'while',c,body:pstmt(),line}}
+   case'do':{p++;const body=pstmt();eat('while');eat('(');const c=ex();eat(')');eat(';');return{k:'do',c,body,line}}
+   case'for':{p++;eat('(');let init=null;
+    if(isTy()){const t=ptype();const amp=!!acc('&');
+     if(pk().t==='id'&&is(':',1)){const name=T[p].v;p+=2;const e=ex();eat(')');return{k:'rfor',name,t,amp,e,body:pstmt(),line}}
+     init=pdecl(t,line)}
+    else if(!is(';'))init={k:'expr',e:ex(),line};
+    eat(';');const c=is(';')?null:ex();eat(';');const inc=is(')')?null:ex();eat(')');
+    return{k:'for',init,c,inc,body:pstmt(),line}}
+   case'return':{p++;const e=is(';')?null:ex();eat(';');return{k:'ret',e,line}}
+   case'break':case'continue':p++;eat(';');return{k:k.v,line}}
+   if(isTy()){const t=ptype();const d=pdecl(t,line);eat(';');return d}}
+  if(acc(';'))return{k:'empty',line};
+  const e=ex();eat(';');return{k:'expr',e,line}}
+ const items=[];
+ while(pk().t!=='eof'){
+  if(is('using')||is('typedef')){while(!acc(';')&&pk().t!=='eof')p++;continue}
+  const line=pk().line;
+  if(!isTy())bad('ไม่เข้าใจ "'+pk().v+'" (นอกฟังก์ชันต้องเป็นฟังก์ชันหรือตัวแปรเท่านั้น)');
+  const t=ptype();
+  if(pk().t==='id'&&is('(',1)){const name=T[p].v;p+=2;const params=[];
+   if(!is(')')){do{if(is('void')&&is(')',1)){p++;break}
+    const pt=ptype();const ref=!!acc('&');let arr=!!acc('*');const nm=T[p++].v;
+    while(acc('[')){if(!is(']'))pa();eat(']');arr=true}
+    params.push({name:nm,t:pt,ref,arr})}while(acc(','))}
+   eat(')');items.push({k:'fn',name,params,rt:t.ty,body:pblock(),line})}
+  else{const d=pdecl(t,line);eat(';');items.push(d)}}
+ return items}
+
+const sca=t=>t.in?sca(t.in):t.ty;
+const zo=t=>t.ty==='vector'?[]:({char:'\0',string:''}[t.ty]??0);
+const cl=x=>Array.isArray(x)?structuredClone(x):x;
+const toN=v=>typeof v==='string'?v.charCodeAt(0):+v;
+const co=(t,v)=>{if(Array.isArray(v))return v;switch(t){case'int':return typeof v==='string'?v.charCodeAt(0):Math.trunc(+v);case'double':return toN(v);case'bool':return toN(v)?1:0;case'char':return typeof v==='number'?String.fromCharCode(v):v;default:return v}};
+const fo=v=>typeof v==='string'?v:typeof v==='boolean'?(v?'1':'0'):Number.isInteger(v)?String(v):String(+v.toPrecision(6));
+function fval(v,t){
+ if(Array.isArray(v))return'['+v.slice(0,30).map(x=>fval(x,t)).join(', ')+(v.length>30?', …':'')+']';
+ if(typeof v==='string')return t==='char'?(v==='\0'?"'\\0'":"'"+v+"'"):'"'+v+'"';
+ if(t==='bool')return v?'true':'false';
+ if(typeof v==='number')return t==='double'?String(+v.toPrecision(7)):String(v);
+ return String(v)}
+
+function run(src,inp){
+ const trace=[],MAX=10000;let out='',ops=0,cur=1,ip=0,cp=0;
+ const frames=[{name:'global',sc:[Object.create(null)]}],funcs=Object.create(null);
+ const toks=inp.split(/\s+/).filter(Boolean),COUT={},CIN={},ENDL={};
+ const snap=()=>frames.map(f=>{const m=new Map();f.sc.forEach(s=>{for(const k in s)m.set(k,sv(s[k]))});return{n:f.name,v:[...m]}}).filter((f,i)=>i||f.v.length);
+ function sv(c){const v=c.v,t=c.t;
+ if(!Array.isArray(v))return fval(v,t);
+ const L=40,sh=a=>a.slice(0,a.hw===undefined?Math.min(a.length,L):Math.min(a.length,L,Math.max(a.hw,5)));
+ const f=x=>fval(x,t);
+ if(v.length&&Array.isArray(v[0])){
+  if(v[0].length&&Array.isArray(v[0][0]))return fval(v,t);
+  const rs=sh(v).slice(0,14),cn=Math.min(16,Math.max(...rs.map(r=>sh(r).length)));
+  return{a:2,t,st:v.hw!==undefined,len:v.length,len2:v[0].length,d:rs.map(r=>r.slice(0,cn).map(f)),cut:rs.length<v.length||cn<v[0].length}}
+ const d=sh(v);return{a:1,t,st:v.hw!==undefined,len:v.length,d:d.map(f),cut:d.length<v.length}}
+ function rec(line,note){cur=line;if(trace.length>=MAX)throw new E('เกิน '+MAX+' ขั้นตอน (อาจเป็น infinite loop) หยุดการทำงาน',line);trace.push({line,note,out,vars:snap()})}
+ const lkq=n=>{const f=frames[frames.length-1];for(let i=f.sc.length-1;i>=0;i--)if(n in f.sc[i])return f.sc[i][n];return frames[0].sc[0][n]};
+ const lk=(n,l)=>lkq(n)||(()=>{throw new E('ไม่พบตัวแปร "'+n+'" (ยังไม่ได้ประกาศ)',l||cur)})();
+ const tr=v=>v===COUT?true:toN(v)!==0;
+ const sub=s=>s.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_]\w*/g,m=>{if(m[0]=='"'||m[0]=="'")return m;const c=lkq(m);return c&&!Array.isArray(c.v)?fval(c.v,c.t):m});
+ function root(n){while(n.k==='idx')n=n.b;return n.k==='id'?lkq(n.name):null}
+ function isF(n){switch(n.k){
+  case'num':return!!n.f;
+  case'id':{const c=lkq(n.name);return!!c&&c.t==='double'&&!Array.isArray(c.v)}
+  case'idx':{const r=root(n);return!!r&&r.t==='double'}
+  case'bin':return['+','-','*','/','%'].includes(n.op)&&(isF(n.l)||isF(n.r));
+  case'un':return isF(n.e);case'tern':return isF(n.a)||isF(n.b);
+  case'cast':return n.ty==='double';case'ctor':return n.t.ty==='double';case'asg':return isF(n.l);
+  case'call':{const f=funcs[n.name];return f?f.rt==='double':['sqrt','pow','sin','cos','tan','log','exp','floor','ceil','fabs','round'].includes(n.name)||(['max','min','abs'].includes(n.name)&&n.args.some(isF))}}
+  return false}
+ function ar(o,a,b,fl){
+  if(typeof a==='string'&&typeof b==='string')switch(o){case'+':return a+b;case'==':return a===b;case'!=':return a!==b;case'<':return a<b;case'>':return a>b;case'<=':return a<=b;case'>=':return a>=b}
+  const x=toN(a),y=toN(b);
+  switch(o){case'+':return x+y;case'-':return x-y;case'*':return x*y;
+   case'/':if(y===0&&!fl)throw new E('หารด้วยศูนย์',cur);return fl?x/y:Math.trunc(x/y);
+   case'%':if(y===0)throw new E('หารด้วยศูนย์ (%)',cur);return x%y;
+   case'<':return x<y;case'>':return x>y;case'<=':return x<=y;case'>=':return x>=y;case'==':return x===y;case'!=':return x!==y;
+   case'&':return x&y;case'|':return x|y;case'^':return x^y;case'<<':return x<<y;case'>>':return x>>y}
+  throw new E('ไม่รองรับตัวดำเนินการ '+o,cur)}
+ function ref(n){
+  if(n.k==='id'){const c=lk(n.name,n.line);return{t:c.t,get:()=>c.v,set:v=>{c.v=Array.isArray(v)?structuredClone(v):co(c.t,v)}}}
+  if(n.k==='idx'){const a=ev(n.b),i=toN(ev(n.i));
+   if(typeof a==='string'){if(i<0||i>=a.length)throw new E('index '+i+' เกินขอบเขตของ string',n.line);const br=ref(n.b);return{t:'char',get:()=>a[i],set:v=>br.set(a.slice(0,i)+co('char',v)+a.slice(i+1))}}
+   if(!Array.isArray(a))throw new E('ใช้ [ ] กับสิ่งที่ไม่ใช่อาร์เรย์',n.line);
+   if(!Number.isInteger(i)||i<0||i>=a.length)throw new E('index '+i+' เกินขอบเขตอาร์เรย์ (ขนาด '+a.length+')',n.line);
+   if(a.hw!==undefined&&i>=a.hw)a.hw=i+1;const rc=root(n),t=rc?rc.t:'int';
+   return{t,get:()=>a[i],set:v=>{a[i]=Array.isArray(v)?structuredClone(v):co(t,v)}}}
+  throw new E('ค่านี้ไม่สามารถกำหนดค่าได้',cur)}
+ function cellOf(a){if(a.k==='id')return lk(a.name,a.line);const r=ref(a);return{t:r.t,get v(){return r.get()},set v(x){r.set(x)}}}
+ function rd(r){if(ip>=toks.length)throw new E('cin: ไม่มีข้อมูลให้อ่าน ใส่ค่าในช่อง Input ก่อน',cur);if(r.t==='char'){const y=toks[ip],ch=y[cp++];if(cp>=y.length){ip++;cp=0}return r.set(ch)}const x=toks[ip++];r.set(r.t==='int'?parseInt(x)||0:r.t==='double'?parseFloat(x)||0:r.t==='char'?x[0]:x)}
+ function bin(n){const o=n.op;
+  if(o==='&&')return tr(ev(n.l))&&tr(ev(n.r));
+  if(o==='||')return tr(ev(n.l))||tr(ev(n.r));
+  const l=ev(n.l);
+  if(l===COUT){const r=ev(n.r);out+=r===ENDL?'\n':fo(r);if(out.length>2e4)throw new E('output ยาวเกินไป',cur);return COUT}
+  if(l===CIN){rd(ref(n.r));return CIN}
+  return ar(o,l,ev(n.r),o==='/'&&(isF(n.l)||isF(n.r)))}
+ function mkvec(t,a){if(!a.length)return[];if(Array.isArray(a[0]))return cl(a[0]);const x=a.length>1?a[1]:zo(t.in);return Array.from({length:toN(a[0])},()=>cl(x))}
+ function mc(n){const o=ev(n.o),a=n.args.map(ev),m=n.name;
+  switch(m){
+   case'size':case'length':return o.length;
+   case'empty':return o.length===0?1:0;
+   case'push_back':if(typeof o==='string'){ref(n.o).set(o+a[0]);return}o.push(cl(co((root(n.o)||{}).t||'int',a[0])));return;
+   case'pop_back':if(typeof o==='string'){ref(n.o).set(o.slice(0,-1));return}o.pop();return;
+   case'back':return o[o.length-1];case'front':return o[0];
+   case'clear':if(typeof o==='string'){ref(n.o).set('');return}o.length=0;return;
+   case'substr':return o.substr(toN(a[0]),a.length>1?toN(a[1]):undefined)}
+  throw new E('ไม่รองรับเมธอด .'+m+'()',n.line)}
+ function bi(n){const nm=n.name,x=()=>toN(ev(n.args[0]));
+  switch(nm){
+   case'swap':{const a=ref(n.args[0]),b=ref(n.args[1]),t=a.get();a.set(b.get());b.set(t);return}
+   case'abs':case'fabs':return Math.abs(x());
+   case'sqrt':case'sin':case'cos':case'tan':case'log':case'exp':case'floor':case'ceil':case'round':return Math[nm](x());
+   case'pow':return Math.pow(x(),toN(ev(n.args[1])));
+   case'max':case'min':{const a=ev(n.args[0]),b=ev(n.args[1]);return nm==='max'?(toN(a)>=toN(b)?a:b):(toN(a)<=toN(b)?a:b)}
+   case'printf':{const v=n.args.map(ev);let k=1;out+=String(v[0]).replace(/%(-?)(\d*)(?:\.(\d+))?(?:ll|l)?([diufsc%])/g,(m,lf,w,pr,t)=>{if(t==='%')return'%';const x=v[k++];const s=t==='f'?toN(x).toFixed(pr===undefined?6:+pr):t==='s'?String(x):t==='c'?(typeof x==='number'?String.fromCharCode(x):String(x)):String(Math.trunc(toN(x)));return lf?s.padEnd(+w||0):s.padStart(+w||0)});if(out.length>2e4)throw new E('output ยาวเกินไป',cur);return}
+   case'sort':{const bn=z=>z.k==='bin'&&z.op==='+'?{a:ev(z.l),o:toN(ev(z.r))}:z.k==='mc'&&(z.name==='begin'||z.name==='end')?{a:ev(z.o),o:z.name==='end'?ev(z.o).length:0}:{a:ev(z),o:0};
+    const s=bn(n.args[0]),e=bn(n.args[1]),cn=n.args[2]&&n.args[2].name;
+    const cmp=cn?(p,q)=>tr(call({name:cn,args:[{k:'num',v:p},{k:'num',v:q}],line:n.line}))?-1:1:(p,q)=>ar('<',p,q)?-1:ar('>',p,q)?1:0;
+    const part=s.a.slice(s.o,e.o).sort(cmp);s.a.splice(s.o,part.length,...part);rec(n.line,'sort เสร็จ');return}
+   case'to_string':return fo(ev(n.args[0]));
+   case'stoi':return parseInt(ev(n.args[0]))}
+  throw new E('ไม่รู้จักฟังก์ชัน "'+nm+'"',n.line)}
+ function call(n){const f=funcs[n.name];if(!f)return bi(n);
+  if(n.args.length!==f.params.length)throw new E('ฟังก์ชัน '+n.name+' ต้องการ '+f.params.length+' อาร์กิวเมนต์',n.line);
+  if(frames.length>200)throw new E('Recursion ลึกเกินไป (Stack Overflow)',n.line);
+  const sc=Object.create(null);
+  f.params.forEach((pm,i)=>{const a=n.args[i];
+   if(pm.ref)sc[pm.name]=cellOf(a);
+   else{let v=ev(a);const t=sca(pm.t);if(!Array.isArray(v))v=co(t,v);else if(!pm.arr)v=structuredClone(v);sc[pm.name]={t,v}}});
+  const label=n.name+'('+f.params.map(pm=>fval(sc[pm.name].v,sc[pm.name].t)).join(', ')+')';
+  frames.push({name:label,sc:[sc]});
+  try{rec(f.line,'เรียกฟังก์ชัน '+label);const r=exec(f.body);return r&&r.t==='ret'&&r.v!==undefined&&f.rt!=='void'?co(f.rt,r.v):undefined}finally{frames.pop()}}
+ function ev(n){if(++ops>3e6)throw new E('ทำงานนานเกินไป',cur);
+  switch(n.k){
+   case'num':case'str':return n.v;
+   case'id':return n.name==='cout'?COUT:n.name==='cin'?CIN:n.name==='endl'?ENDL:lk(n.name,n.line).v;
+   case'bin':return bin(n);
+   case'un':{const v=ev(n.e);return n.op==='!'?!tr(v):n.op==='-'?-toN(v):n.op==='~'?~toN(v):toN(v)}
+   case'asg':{const r=ref(n.l);let v;if(n.op==='=')v=ev(n.r);else v=ar(n.op.slice(0,-1),r.get(),ev(n.r),isF(n.l)||isF(n.r));r.set(v);return r.get()}
+   case'inc':{const r=ref(n.e),o=r.get();r.set(toN(o)+(n.op==='++'?1:-1));return n.pre?r.get():o}
+   case'tern':return tr(ev(n.c))?ev(n.a):ev(n.b);
+   case'seq':{let v;for(const x of n.a)v=ev(x);return v}
+   case'cast':return co(n.ty,ev(n.e));
+   case'idx':return ref(n).get();
+   case'call':return call(n);
+   case'mc':return mc(n);
+   case'ctor':{const a=n.args.map(ev);return n.t.ty==='vector'?mkvec(n.t,a):n.t.ty==='string'?mks(a):co(n.t.ty,a[0])}
+   case'list':throw new E('ใช้ { } ได้เฉพาะตอนกำหนดค่าเริ่มต้น',cur)}
+  throw new E('นิพจน์ที่ไม่รองรับ',cur)}
+ const mks=a=>a.length>1?String(a[1]).repeat(Math.max(0,toN(a[0]))):a.length?fo(a[0]):'';
+ const lst=(l,t)=>l.items.map(x=>x.k==='list'?lst(x,t):co(t,ev(x)));
+ function fill(arr,l,t){if(arr.hw!==undefined)arr.hw=Math.max(arr.hw,l.items.length);l.items.forEach((x,i)=>{if(i>=arr.length)throw new E('ค่าเริ่มต้นมากกว่าขนาดอาร์เรย์',cur);if(x.k==='list')fill(arr[i],x,t);else arr[i]=co(t,ev(x))})}
+ function decl(s){
+  for(const it of s.items){const t=s.t;let c=sca(t),v;
+   if(it.dims.length){
+    const dm=it.dims.map(d=>d&&toN(ev(d)));if(dm[0]===null&&it.init)dm[0]=it.init.items.length;
+    if(dm.some(d=>!(d>=0&&d<=1e6)))throw new E('ขนาดอาร์เรย์ไม่ถูกต้อง',s.line);
+    const mk=i=>{if(i>=dm.length)return zo({ty:c});const A=Array.from({length:dm[i]},()=>mk(i+1));A.hw=0;return A};
+    v=mk(0);if(it.init)fill(v,it.init,c)}
+   else if(t.ty==='vector')v=it.init?(it.init.k==='list'?lst(it.init,c):cl(ev(it.init))):mkvec(t,(it.args||[]).map(ev));
+   else{const iv=it.init?ev(it.init):it.args?(t.ty==='string'?mks(it.args.map(ev)):ev(it.args[0])):undefined;
+    if(t.ty==='auto'){c=isF(it.init)?'double':typeof iv==='string'?(it.init.c?'char':'string'):typeof iv==='boolean'?'bool':'int';v=iv}
+    else v=iv===undefined?zo(t):co(c,iv)}
+   const f=frames[frames.length-1];f.sc[f.sc.length-1][it.name]={t:c,v}}}
+ function exec(s){if(s.line)cur=s.line;
+  switch(s.k){
+   case'block':{const f=frames[frames.length-1];f.sc.push(Object.create(null));try{for(const x of s.b){const r=exec(x);if(r)return r}}finally{f.sc.pop()}return}
+   case'decl':decl(s);rec(s.line);return;
+   case'expr':ev(s.e);rec(s.line);return;
+   case'if':{const t=sub(s.c.src),c=tr(ev(s.c));rec(s.line,t+' → '+(c?'จริง ✓':'เท็จ ✗'));if(c)return exec(s.a);if(s.b)return exec(s.b);return}
+   case'while':for(;;){const t=sub(s.c.src),c=tr(ev(s.c));rec(s.line,t+' → '+(c?'จริง → เข้าลูป':'เท็จ → จบลูป'));if(!c)return;const r=exec(s.body);if(r){if(r.t==='brk')return;if(r.t==='ret')return r}}
+   case'do':for(;;){const r=exec(s.body);if(r){if(r.t==='brk')return;if(r.t==='ret')return r}const t=sub(s.c.src),c=tr(ev(s.c));rec(s.line,t+' → '+(c?'จริง → วนต่อ':'เท็จ → จบลูป'));if(!c)return}
+   case'for':{const f=frames[frames.length-1];f.sc.push(Object.create(null));
+    try{if(s.init)exec(s.init);
+     for(;;){
+      if(s.c){const t=sub(s.c.src),c=tr(ev(s.c));rec(s.line,t+' → '+(c?'จริง → เข้าลูป':'เท็จ → จบลูป'));if(!c)return}
+      const r=exec(s.body);if(r){if(r.t==='brk')return;if(r.t==='ret')return r}
+      if(s.inc){ev(s.inc);rec(s.line,'ทำ '+s.inc.src)}}}
+    finally{f.sc.pop()}}
+   case'rfor':{let arr=ev(s.e);if(typeof arr==='string')arr=[...arr];
+    const rt=s.t.ty==='auto'?((s.e.k==='id'&&lkq(s.e.name))||{}).t||'int':s.t.ty;
+    const f=frames[frames.length-1];f.sc.push(Object.create(null));
+    try{for(let i=0;i<arr.length;i++){
+     f.sc[f.sc.length-1][s.name]=s.amp?{t:rt,get v(){return arr[i]},set v(x){arr[i]=x}}:{t:rt,v:cl(arr[i])};
+     rec(s.line,s.name+' = '+fval(arr[i],rt));
+     const r=exec(s.body);if(r){if(r.t==='brk')return;if(r.t==='ret')return r}}}
+    finally{f.sc.pop()}return}
+   case'ret':{const v=s.e?ev(s.e):undefined;rec(s.line,'return'+(v===undefined?'':' '+fo(v)));return{t:'ret',v}}
+   case'break':rec(s.line,'break');return{t:'brk'};
+   case'continue':rec(s.line,'continue');return{t:'cnt'};
+   case'empty':return}}
+ try{
+  const prog=parse(src);
+  for(const it of prog)if(it.k==='fn')funcs[it.name]=it;
+  for(const it of prog)if(it.k==='decl')exec(it);
+  if(!funcs.main)throw new E('ไม่พบฟังก์ชัน main()',1);
+  call({name:'main',args:[],line:funcs.main.line});
+  const l=trace[trace.length-1];if(l)trace.push({...l,line:0,note:'✔ โปรแกรมจบการทำงาน'})}
+ catch(e){const l=trace[trace.length-1]||{vars:[],out:''};
+  trace.push({line:e.line||cur,note:'❌ '+(e instanceof E?e.message:'ข้อผิดพลาดภายใน: '+e.message),vars:l.vars,out:l.out,error:1})}
+ return trace}
+
+/* ---------- UI ---------- */
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KW=/^(int|long|double|float|bool|char|string|void|auto|vector|const|unsigned|for|while|do|if|else|return|break|continue|true|false|using|namespace)$/;
+function hl(l){const re=/("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|\/\/.*|#.*|\b[A-Za-z_]\w*\b|\b\d+\.?\d*\b)/g;let o='',k=0,m;
+ while((m=re.exec(l))){o+=esc(l.slice(k,m.index));const x=m[0];
+  const c=x[0]=='"'||x[0]=="'"?'st':x[0]=='/'||x[0]=='#'?'cm':/\d/.test(x[0])?'nu':KW.test(x)?'kw':'';
+  o+=c?`<b class="${c}">${esc(x)}</b>`:esc(x);k=m.index+x.length}
+ return o+esc(l.slice(k))}
+let steps=[],idx=0,timer=null,lines=[];
+for(const k in EX)$('ex').add(new Option(k,k));
+$('src').value=EX["ลูป for"];
+$('ex').onchange=()=>{$('src').value=EX[$('ex').value];edit()};
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ เล่น'}
+function edit(){stop();$('src').hidden=false;$('view').hidden=true;$('ctl').hidden=true;$('note').hidden=true;$('edit').hidden=true}
+function vrow(k,x,p){
+ if(typeof x==='string')return`<tr class="${p!==x?'chg':''}"><td>${esc(k)}</td><td>${esc(x)}</td></tr>`;
+ const po=p&&typeof p==='object';
+ const ch=(c,o)=>o===undefined?(po&&c!=='0'&&c!=='""'&&c!=="'\\0'"):o!==c;
+ const lb=x.a===2?(x.st?x.t+'['+x.len+']['+x.len2+']':'vector 2 มิติ '+x.len+'×'+x.len2):(x.st?x.t+'['+x.len+']':'vector ขนาด '+x.len);
+ let b;
+ if(x.a===1)b='<div class="ar">'+x.d.map((c,i)=>`<div class="ac${ch(c,po?p.d[i]:undefined)?' chg':''}"><small>${i}</small>${esc(c)}</div>`).join('')+(x.cut?`<div class="ac mo">… อีก ${x.len-x.d.length}</div>`:'')+'</div>';
+ else b='<div class="sc"><table class="g2"><tr><th></th>'+(x.d[0]||[]).map((_,j)=>`<th>${j}</th>`).join('')+'</tr>'+x.d.map((r,i)=>`<tr><th>${i}</th>${r.map((c,j)=>`<td class="${ch(c,po?(p.d[i]||[])[j]:undefined)?'chg':''}">${esc(c)}</td>`).join('')}</tr>`).join('')+'</table></div>'+(x.cut?`<div class="mu">แสดงบางส่วน (ขนาดเต็ม ${x.len}×${x.len2})</div>`:'');
+ return`<tr><td colspan="2"><div class="an">${esc(k)} <span class="mu">${lb}</span></div>${b}</td></tr>`}
+function show(i){
+ idx=Math.max(0,Math.min(i,steps.length-1));const s=steps[idx],pv=steps[idx-1];
+ document.querySelectorAll('.ln.on,.ln.er').forEach(e=>e.className='ln');
+ const L=$('L'+s.line);
+ if(L){L.className='ln '+(s.error?'er':'on');const v=$('view'),t=L.offsetTop,h=v.clientHeight;if(t<v.scrollTop+20||t>v.scrollTop+h-40)v.scrollTop=t-h/2}
+ const nt=$('note');nt.hidden=false;nt.className='note'+(s.error?' bad':'');
+ nt.textContent=(s.line&&!s.error?'บรรทัด '+s.line+': ':'')+(s.note||(lines[s.line-1]||'').trim());
+ $('out').textContent=s.out;$('out').scrollTop=1e9;
+ $('pos').textContent=(idx+1)+' / '+steps.length;$('rng').max=steps.length-1;$('rng').value=idx;
+ const pm=new Map();(pv?pv.vars:[]).forEach(f=>f.v.forEach(([k,x])=>pm.set(f.n+':'+k,x)));
+ $('vars').innerHTML=s.vars.length?s.vars.map(f=>`<div class="fr">${esc(f.n)}</div><table>${f.v.map(([k,x])=>vrow(k,x,pm.get(f.n+':'+k))).join('')}</table>`).join(''):'<span class="mu">ยังไม่มีตัวแปร</span>'}
+$('run').onclick=()=>{stop();const code=$('src').value;lines=code.split('\n');
+ steps=run(code,$('inp').value);
+ if(!steps.length)steps=[{line:0,note:'ไม่มีคำสั่งที่ทำงาน',vars:[],out:''}];
+ $('view').innerHTML=lines.map((l,i)=>`<div class="ln" id="L${i+1}"><i>${i+1}</i><span>${hl(l)||' '}</span></div>`).join('');
+ $('src').hidden=true;$('view').hidden=false;$('ctl').hidden=false;$('edit').hidden=false;$('view').scrollTop=0;show(0)};
+$('edit').onclick=edit;
+$('first').onclick=()=>{stop();show(0)};$('last').onclick=()=>{stop();show(steps.length-1)};
+$('prev').onclick=()=>{stop();show(idx-1)};$('next').onclick=()=>{stop();show(idx+1)};
+$('rng').oninput=e=>{stop();show(+e.target.value)};
+$('play').onclick=()=>{if(timer)return stop();if(idx>=steps.length-1)show(0);
+ $('play').textContent='⏸ หยุด';
+ timer=setInterval(()=>{if(idx<steps.length-1)show(idx+1);else stop()},+$('spd').value)};
+$('spd').onchange=()=>{if(timer){stop();$('play').onclick()}};
+$('src').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('    ',s,t.selectionEnd,'end')}});
+</script></body></html>
